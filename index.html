@@ -26,144 +26,65 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
-
-  .header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 18px 20px 14px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 20px 14px; position: sticky; top: 0; z-index: 100; }
   .header-top { display: flex; justify-content: space-between; align-items: center; }
   .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
   .header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .sync-pill {
-    display: flex; align-items: center; gap: 6px;
-    background: rgba(76,175,130,0.15); border: 1px solid rgba(76,175,130,0.3);
-    border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--green);
-  }
+  .sync-pill { display: flex; align-items: center; gap: 6px; background: rgba(76,175,130,0.15); border: 1px solid rgba(76,175,130,0.3); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--green); }
   .sync-pill.loading { background: rgba(245,166,35,0.15); border-color: rgba(245,166,35,0.3); color: var(--amber); }
   .sync-pill.error { background: rgba(240,107,80,0.15); border-color: rgba(240,107,80,0.3); color: var(--coral); }
   .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .sync-dot.pulse { animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  .tabs {
-    display: flex;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    gap: 4px;
-  }
-  .tab {
-    flex: 1; padding: 12px 0; font-size: 13px; font-weight: 500;
-    color: var(--muted); border: none; background: transparent;
-    border-bottom: 2px solid transparent; cursor: pointer;
-    transition: all 0.2s; text-align: center;
-  }
-  .tab.active { color: var(--purple-light); border-bottom-color: var(--purple); }
-
   .page { display: none; padding: 20px; }
   .page.active { display: block; }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
-  }
-
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
   .field-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 500; letter-spacing: 0.3px; }
-
   .type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 18px; }
-  .type-btn {
-    padding: 12px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 500;
-    cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'Heebo', sans-serif;
-  }
+  .type-btn { padding: 12px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'Heebo', sans-serif; }
   .type-btn.active-worker { background: rgba(124,106,247,0.2); border-color: var(--purple); color: var(--purple-light); }
   .type-btn.active-setup { background: rgba(245,166,35,0.2); border-color: var(--amber); color: var(--amber); }
   .type-btn.active-material { background: rgba(240,107,80,0.2); border-color: var(--coral); color: var(--coral); }
-
-  input, textarea, select {
-    width: 100%; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text);
-    font-size: 15px; font-family: 'Heebo', sans-serif; margin-bottom: 16px;
-    outline: none; transition: border-color 0.15s;
-  }
+  input, textarea, select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text); font-size: 15px; font-family: 'Heebo', sans-serif; margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
   input:focus, textarea:focus, select:focus { border-color: var(--purple); }
   input::placeholder, textarea::placeholder { color: var(--muted); }
   textarea { resize: none; height: 80px; }
   select option { background: var(--surface2); }
-
-  .submit-btn {
-    width: 100%; padding: 15px; border-radius: var(--radius-sm); border: none;
-    background: var(--purple); color: white; font-size: 15px; font-weight: 700;
-    font-family: 'Heebo', sans-serif; cursor: pointer; transition: all 0.15s;
-    letter-spacing: 0.2px;
-  }
+  .submit-btn { width: 100%; padding: 15px; border-radius: var(--radius-sm); border: none; background: var(--purple); color: white; font-size: 15px; font-weight: 700; font-family: 'Heebo', sans-serif; cursor: pointer; transition: all 0.15s; letter-spacing: 0.2px; }
   .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
   .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .toast {
-    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: var(--green); color: white; padding: 12px 20px; border-radius: 30px;
-    font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 999;
-    white-space: nowrap;
-  }
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--green); color: white; padding: 12px 20px; border-radius: 30px; font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 999; white-space: nowrap; }
   .toast.error { background: var(--coral); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .stat-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px;
-  }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
   .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
   .stat-val { font-size: 28px; font-weight: 700; color: var(--text); }
-
   .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .filter-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .filter-row select { margin-bottom: 0; flex: 1; padding: 9px 12px; font-size: 13px; }
-  .refresh-btn {
-    padding: 9px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--surface2); color: var(--muted); font-size: 13px; cursor: pointer;
-    font-family: 'Heebo', sans-serif; white-space: nowrap;
-  }
-
+  .refresh-btn { padding: 9px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 13px; cursor: pointer; font-family: 'Heebo', sans-serif; white-space: nowrap; }
   .chart-title { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 14px; }
   .bar-row { margin-bottom: 12px; }
   .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
   .bar-track { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; }
   .bar-fill { height: 8px; border-radius: 4px; transition: width 0.5s ease; }
-
   .log-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
   .log-item:last-child { border-bottom: none; }
   .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .log-part { font-size: 14px; font-weight: 500; }
   .log-qty { font-size: 13px; color: var(--muted); }
-  .log-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .log-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
   .log-date { font-size: 11px; color: var(--muted); }
   .log-manager { font-size: 11px; color: var(--muted); }
-  .badge {
-    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.3px;
-  }
+  .log-wo { font-size: 11px; color: var(--purple-light); }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.3px; }
   .badge.worker { background: rgba(124,106,247,0.2); color: var(--purple-light); }
   .badge.setup { background: rgba(245,166,35,0.2); color: var(--amber); }
   .badge.material { background: rgba(240,107,80,0.2); color: var(--coral); }
-
   .empty { text-align: center; padding: 40px 0; color: var(--muted); font-size: 14px; }
-
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--surface); border-top: 1px solid var(--border);
-    display: flex; padding: 8px 0 12px; z-index: 100;
-  }
-  .nav-btn {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    gap: 4px; border: none; background: transparent; cursor: pointer;
-    color: var(--muted); font-size: 10px; font-family: 'Heebo', sans-serif;
-    padding: 4px 0; transition: color 0.15s;
-  }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 8px 0 12px; z-index: 100; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: transparent; cursor: pointer; color: var(--muted); font-size: 10px; font-family: 'Heebo', sans-serif; padding: 4px 0; transition: color 0.15s; }
   .nav-btn.active { color: var(--purple-light); }
   .nav-icon { font-size: 20px; line-height: 1; }
 </style>
@@ -195,6 +116,8 @@
     <input type="text" id="partNum" placeholder="לדוגמה: A-1042 / פלנג'ה"/>
     <div class="field-label">כמות שנפסלה</div>
     <input type="number" id="qty" placeholder="0" min="1"/>
+    <div class="field-label">מס' פקודת עבודה</div>
+    <input type="text" id="workOrder" placeholder="לדוגמה: WO-2026-001"/>
     <div class="field-label">מנהל מדווח</div>
     <input type="text" id="manager" placeholder="שם מנהל הייצור"/>
     <div class="field-label">הערות (אופציונלי)</div>
@@ -299,6 +222,7 @@ function selectType(type) {
 async function submitReport() {
   const part = document.getElementById('partNum').value.trim();
   const qty = parseInt(document.getElementById('qty').value) || 0;
+  const workOrder = document.getElementById('workOrder').value.trim();
   const manager = document.getElementById('manager').value.trim();
   const notes = document.getElementById('notes').value.trim();
   if (!selectedType) { showToast('נא לבחור סוג פסילה', true); return; }
@@ -310,9 +234,10 @@ async function submitReport() {
   setSyncStatus('loading');
 
   try {
-    await fetch(API, { method: 'POST', body: JSON.stringify({ type: selectedType, part, qty, manager, notes, date: new Date().toISOString() }) });
+    await fetch(API, { method: 'POST', body: JSON.stringify({ type: selectedType, part, qty, workOrder, manager, notes, date: new Date().toISOString() }) });
     document.getElementById('partNum').value = '';
     document.getElementById('qty').value = '';
+    document.getElementById('workOrder').value = '';
     document.getElementById('manager').value = '';
     document.getElementById('notes').value = '';
     selectedType = null;
@@ -345,14 +270,12 @@ function renderDashboard() {
     types[r.type] = (types[r.type]||0) + Number(r.qty);
     parts[r.part] = (parts[r.part]||0) + Number(r.qty);
   });
-
   document.getElementById('stats-grid').innerHTML = `
     <div class="stat-card"><div class="stat-label">סה"כ חלקים שנפסלו</div><div class="stat-val">${total}</div></div>
     <div class="stat-card"><div class="stat-label">אירועי פסילה</div><div class="stat-val">${data.length}</div></div>
     <div class="stat-card"><div class="stat-label">טעות עובד</div><div class="stat-val" style="color:#a89cf9">${types.worker}</div></div>
     <div class="stat-card"><div class="stat-label">בעיית סט-אפ</div><div class="stat-val" style="color:#f5a623">${types.setup}</div></div>
   `;
-
   const tLabels = { worker:'טעות עובד', setup:'בעיית סט-אפ', material:'חומר גלם' };
   const tColors = { worker:'#7c6af7', setup:'#f5a623', material:'#f06b50' };
   const maxT = Math.max(...Object.values(types), 1);
@@ -361,7 +284,6 @@ function renderDashboard() {
       <div class="bar-meta"><span>${tLabels[k]}</span><span>${v}</span></div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxT*100)}%;background:${tColors[k]}"></div></div>
     </div>`).join('');
-
   const sorted = Object.entries(parts).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const maxP = sorted.length ? sorted[0][1] : 1;
   document.getElementById('bar-parts').innerHTML = sorted.length ? sorted.map(([p,v]) => `
@@ -385,6 +307,7 @@ function renderLog() {
       </div>
       <div class="log-bottom">
         <span class="badge ${r.type}">${tLabels[r.type]||r.type}</span>
+        ${r.workOrder ? `<span class="log-wo">פ.ע: ${r.workOrder}</span>` : ''}
         ${r.manager ? `<span class="log-manager">${r.manager}</span>` : ''}
         <span class="log-date">${ds}</span>
       </div>
