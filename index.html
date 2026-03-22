@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="פסילות ייצור"/>
+<title>מעקב פסילות ייצור</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f2ff;
+    --muted: #8b90a8;
+    --purple: #7c6af7;
+    --purple-light: #a89cf9;
+    --amber: #f5a623;
+    --coral: #f06b50;
+    --green: #4caf82;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .sync-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(76,175,130,0.15); border: 1px solid rgba(76,175,130,0.3);
+    border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--green);
+  }
+  .sync-pill.loading { background: rgba(245,166,35,0.15); border-color: rgba(245,166,35,0.3); color: var(--amber); }
+  .sync-pill.error { background: rgba(240,107,80,0.15); border-color: rgba(240,107,80,0.3); color: var(--coral); }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sync-dot.pulse { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1; padding: 12px 0; font-size: 13px; font-weight: 500;
+    color: var(--muted); border: none; background: transparent;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .tab.active { color: var(--purple-light); border-bottom-color: var(--purple); }
+
+  .page { display: none; padding: 20px; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+  }
+
+  .field-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 500; letter-spacing: 0.3px; }
+
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .type-btn {
+    padding: 12px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 500;
+    cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'Heebo', sans-serif;
+  }
+  .type-btn.active-worker { background: rgba(124,106,247,0.2); border-color: var(--purple); color: var(--purple-light); }
+  .type-btn.active-setup { background: rgba(245,166,35,0.2); border-color: var(--amber); color: var(--amber); }
+  .type-btn.active-material { background: rgba(240,107,80,0.2); border-color: var(--coral); color: var(--coral); }
+
+  input, textarea, select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text);
+    font-size: 15px; font-family: 'Heebo', sans-serif; margin-bottom: 16px;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--purple); }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  textarea { resize: none; height: 80px; }
+  select option { background: var(--surface2); }
+
+  .submit-btn {
+    width: 100%; padding: 15px; border-radius: var(--radius-sm); border: none;
+    background: var(--purple); color: white; font-size: 15px; font-weight: 700;
+    font-family: 'Heebo', sans-serif; cursor: pointer; transition: all 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--green); color: white; padding: 12px 20px; border-radius: 30px;
+    font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.error { background: var(--coral); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  .stat-val { font-size: 28px; font-weight: 700; color: var(--text); }
+
+  .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .filter-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .filter-row select { margin-bottom: 0; flex: 1; padding: 9px 12px; font-size: 13px; }
+  .refresh-btn {
+    padding: 9px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); font-size: 13px; cursor: pointer;
+    font-family: 'Heebo', sans-serif; white-space: nowrap;
+  }
+
+  .chart-title { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 14px; }
+  .bar-row { margin-bottom: 12px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .bar-track { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 8px; border-radius: 4px; transition: width 0.5s ease; }
+
+  .log-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .log-item:last-child { border-bottom: none; }
+  .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .log-part { font-size: 14px; font-weight: 500; }
+  .log-qty { font-size: 13px; color: var(--muted); }
+  .log-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .log-date { font-size: 11px; color: var(--muted); }
+  .log-manager { font-size: 11px; color: var(--muted); }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.3px;
+  }
+  .badge.worker { background: rgba(124,106,247,0.2); color: var(--purple-light); }
+  .badge.setup { background: rgba(245,166,35,0.2); color: var(--amber); }
+  .badge.material { background: rgba(240,107,80,0.2); color: var(--coral); }
+
+  .empty { text-align: center; padding: 40px 0; color: var(--muted); font-size: 14px; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; padding: 8px 0 12px; z-index: 100;
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; border: none; background: transparent; cursor: pointer;
+    color: var(--muted); font-size: 10px; font-family: 'Heebo', sans-serif;
+    padding: 4px 0; transition: color 0.15s;
+  }
+  .nav-btn.active { color: var(--purple-light); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>מעקב פסילות ייצור</h1>
+      <p>דיווח וניתוח בזמן אמת</p>
+    </div>
+    <div class="sync-pill" id="sync-pill">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">מחובר</span>
+    </div>
+  </div>
+</div>
+
+<div id="page-report" class="page active">
+  <div class="card">
+    <div class="field-label">סוג הפסילה</div>
+    <div class="type-grid">
+      <button class="type-btn" id="btn-worker" onclick="selectType('worker')">טעות עובד</button>
+      <button class="type-btn" id="btn-setup" onclick="selectType('setup')">בעיית סט-אפ</button>
+      <button class="type-btn" id="btn-material" onclick="selectType('material')">חומר גלם</button>
+    </div>
+    <div class="field-label">מספר חלק / שם החלק</div>
+    <input type="text" id="partNum" placeholder="לדוגמה: A-1042 / פלנג'ה"/>
+    <div class="field-label">כמות שנפסלה</div>
+    <input type="number" id="qty" placeholder="0" min="1"/>
+    <div class="field-label">מנהל מדווח</div>
+    <input type="text" id="manager" placeholder="שם מנהל הייצור"/>
+    <div class="field-label">הערות (אופציונלי)</div>
+    <textarea id="notes" placeholder="תיאור קצר של הבעיה..."></textarea>
+    <button class="submit-btn" id="submit-btn" onclick="submitReport()">שמור דיווח</button>
+  </div>
+</div>
+
+<div id="page-dashboard" class="page">
+  <div class="filter-row">
+    <label>תקופה:</label>
+    <select id="period-filter" onchange="renderDashboard()">
+      <option value="all">הכל</option>
+      <option value="week">שבוע אחרון</option>
+      <option value="month">חודש אחרון</option>
+      <option value="quarter">רבעון אחרון</option>
+    </select>
+    <button class="refresh-btn" onclick="loadRecords()">רענן</button>
+  </div>
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card"><div class="stat-label">טוען...</div></div>
+  </div>
+  <div class="card">
+    <div class="chart-title">פיזור לפי סוג פסילה</div>
+    <div id="bar-type"></div>
+  </div>
+  <div class="card">
+    <div class="chart-title">פיזור לפי חלק (TOP 6)</div>
+    <div id="bar-parts"></div>
+  </div>
+</div>
+
+<div id="page-log" class="page">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <span style="font-size:14px; font-weight:500;">כל הדיווחים</span>
+    <button class="refresh-btn" onclick="loadRecords()">רענן</button>
+  </div>
+  <div class="card">
+    <div id="log-list"><div class="empty">טוען...</div></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-report" onclick="switchPage('report')">
+    <span class="nav-icon">＋</span>
+    <span>דיווח</span>
+  </button>
+  <button class="nav-btn" id="nav-dashboard" onclick="switchPage('dashboard')">
+    <span class="nav-icon">📊</span>
+    <span>דשבורד</span>
+  </button>
+  <button class="nav-btn" id="nav-log" onclick="switchPage('log')">
+    <span class="nav-icon">📋</span>
+    <span>יומן</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzDiqTjY_OSDXwOR-e2oz-ycaB47iwmT2xRRCFW9HCadBhObnN4mcJc_JIBfd_UAN3k/exec";
+let records = [];
+let selectedType = null;
+
+function setSyncStatus(s) {
+  const pill = document.getElementById('sync-pill');
+  const dot = document.getElementById('sync-dot');
+  const label = document.getElementById('sync-label');
+  pill.className = 'sync-pill' + (s === 'loading' ? ' loading' : s === 'error' ? ' error' : '');
+  dot.className = 'sync-dot' + (s === 'loading' ? ' pulse' : '');
+  label.textContent = s === 'loading' ? 'מסנכרן...' : s === 'error' ? 'שגיאה' : 'מחובר';
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '') + ' show';
+  setTimeout(() => t.className = 'toast' + (isError ? ' error' : ''), 2800);
+}
+
+async function loadRecords() {
+  setSyncStatus('loading');
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
+    records = data.records || [];
+    setSyncStatus('ok');
+    renderDashboard();
+    renderLog();
+  } catch(e) {
+    setSyncStatus('error');
+  }
+}
+
+function selectType(type) {
+  selectedType = type;
+  ['worker','setup','material'].forEach(t => {
+    document.getElementById('btn-' + t).className = 'type-btn' + (t === type ? ' active-' + t : '');
+  });
+}
+
+async function submitReport() {
+  const part = document.getElementById('partNum').value.trim();
+  const qty = parseInt(document.getElementById('qty').value) || 0;
+  const manager = document.getElementById('manager').value.trim();
+  const notes = document.getElementById('notes').value.trim();
+  if (!selectedType) { showToast('נא לבחור סוג פסילה', true); return; }
+  if (!part) { showToast('נא להזין שם/מספר חלק', true); return; }
+  if (qty < 1) { showToast('נא להזין כמות', true); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'שומר...';
+  setSyncStatus('loading');
+
+  try {
+    await fetch(API, { method: 'POST', body: JSON.stringify({ type: selectedType, part, qty, manager, notes, date: new Date().toISOString() }) });
+    document.getElementById('partNum').value = '';
+    document.getElementById('qty').value = '';
+    document.getElementById('manager').value = '';
+    document.getElementById('notes').value = '';
+    selectedType = null;
+    ['worker','setup','material'].forEach(t => document.getElementById('btn-' + t).className = 'type-btn');
+    showToast('הדיווח נשמר ב-Google Sheets!');
+    setSyncStatus('ok');
+    loadRecords();
+  } catch(e) {
+    showToast('שגיאה בשמירה', true);
+    setSyncStatus('error');
+  }
+  btn.disabled = false; btn.textContent = 'שמור דיווח';
+}
+
+function filterRecords(period) {
+  if (period === 'all') return records;
+  const cutoff = new Date();
+  if (period === 'week') cutoff.setDate(cutoff.getDate() - 7);
+  if (period === 'month') cutoff.setMonth(cutoff.getMonth() - 1);
+  if (period === 'quarter') cutoff.setMonth(cutoff.getMonth() - 3);
+  return records.filter(r => new Date(r.date) >= cutoff);
+}
+
+function renderDashboard() {
+  const data = filterRecords(document.getElementById('period-filter').value);
+  const total = data.reduce((s,r) => s + Number(r.qty), 0);
+  const types = { worker:0, setup:0, material:0 };
+  const parts = {};
+  data.forEach(r => {
+    types[r.type] = (types[r.type]||0) + Number(r.qty);
+    parts[r.part] = (parts[r.part]||0) + Number(r.qty);
+  });
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">סה"כ חלקים שנפסלו</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">אירועי פסילה</div><div class="stat-val">${data.length}</div></div>
+    <div class="stat-card"><div class="stat-label">טעות עובד</div><div class="stat-val" style="color:#a89cf9">${types.worker}</div></div>
+    <div class="stat-card"><div class="stat-label">בעיית סט-אפ</div><div class="stat-val" style="color:#f5a623">${types.setup}</div></div>
+  `;
+
+  const tLabels = { worker:'טעות עובד', setup:'בעיית סט-אפ', material:'חומר גלם' };
+  const tColors = { worker:'#7c6af7', setup:'#f5a623', material:'#f06b50' };
+  const maxT = Math.max(...Object.values(types), 1);
+  document.getElementById('bar-type').innerHTML = Object.entries(types).map(([k,v]) => `
+    <div class="bar-row">
+      <div class="bar-meta"><span>${tLabels[k]}</span><span>${v}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxT*100)}%;background:${tColors[k]}"></div></div>
+    </div>`).join('');
+
+  const sorted = Object.entries(parts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxP = sorted.length ? sorted[0][1] : 1;
+  document.getElementById('bar-parts').innerHTML = sorted.length ? sorted.map(([p,v]) => `
+    <div class="bar-row">
+      <div class="bar-meta"><span>${p}</span><span>${v}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxP*100)}%;background:#4caf82"></div></div>
+    </div>`).join('') : '<div class="empty">אין נתונים</div>';
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  if (!records.length) { list.innerHTML = '<div class="empty">אין דיווחים עדיין</div>'; return; }
+  const tLabels = { worker:'טעות עובד', setup:'סט-אפ', material:'חומר גלם' };
+  list.innerHTML = [...records].reverse().map(r => {
+    const d = new Date(r.date);
+    const ds = d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="log-item">
+      <div class="log-top">
+        <span class="log-part">${r.part}</span>
+        <span class="log-qty">${r.qty} יח'</span>
+      </div>
+      <div class="log-bottom">
+        <span class="badge ${r.type}">${tLabels[r.type]||r.type}</span>
+        ${r.manager ? `<span class="log-manager">${r.manager}</span>` : ''}
+        <span class="log-date">${ds}</span>
+      </div>
+      ${r.notes ? `<div style="font-size:12px;color:#8b90a8;margin-top:5px;">${r.notes}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function switchPage(p) {
+  ['report','dashboard','log'].forEach(n => {
+    document.getElementById('page-' + n).classList.toggle('active', n === p);
+    document.getElementById('nav-' + n).classList.toggle('active', n === p);
+  });
+  if (p === 'dashboard') renderDashboard();
+  if (p === 'log') renderLog();
+}
+
+loadRecords();
+</script>
+</body>
+</html>
